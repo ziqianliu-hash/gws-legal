@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>半分知己 · 回复链接自检</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ee;font:16px/1.6 system-ui,-apple-system,sans-serif;color:#261f44}main{padding:28px 19px;max-width:500px;margin:auto}header{font-size:17px;font-weight:700}header span{float:right;color:#13594e;font-size:14px}section{border-radius:24px;border:1px solid #e5dcd4;background:#fffdf9;padding:22px;margin:20px 0}small{font-size:13px;display:block;color:#6d6374}b{display:inline-block;border-radius:18px;color:#19564f;background:#ddf2ea;font-size:14px;padding:4px 12px}h1{font-size:25px;letter-spacing:-.6px;line-height:1.3;margin:16px 0 8px}p{font-size:15px;margin:8px 0 16px}button{font:inherit;cursor:pointer;width:100%;padding:13px 4px;background:#251f47;color:white;border:1px solid #251f47;border-radius:15px;font-weight:650;margin-top:10px}button+button{color:#251f47;background:transparent;border-color:#d8cfcb}textarea{width:100%;height:85px;margin-top:10px}#status{color:#12594c;font-size:14px;margin:12px 0 0}body[data-state=invalid] b{background:#ffead6;color:#84340c}
+</style></head><body>
+<main><header>半分知己<span>仅供自测</span></header>
+<section aria-live="polite"><b id="badge">准备中</b><h1 id="heading">核对回复链接</h1><p id="hint">请用手机浏览器打开。</p>
+<div id="actions" hidden><button id="share">分享测试回复…</button><button id="copy">复制测试消息</button><textarea id="manual" aria-label="手动复制测试消息" readonly hidden></textarea><p id="status" role="status"></p></div></section>
+<small>只含 1,503 个字符的无效样例，不含价格或真实回复。核对在本机完成。无需回传网址、截图或联系人信息。</small></main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id)
+ let seed=181217
+ const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'
+ function filler(n){let s='';for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;s+=abc[seed>>>26]}return s}
+ const example='GWS4R:DEMO'+filler(251)+'.'+filler(598)+'.'+filler(598)+'.'+filler(43)
+ const url='https://groundweshare.com/r-test/#'+example
+ const message='半分知己 · 回传测试（无效样例）\n请点下方链接核对回复。\n\n'+url
+ const tell=s=>{$('status').textContent=s}
+ const render=(state,b,h,n)=>{
+   $('badge').textContent=b;$('heading').textContent=h;$('hint').textContent=n
+   $('actions').hidden=state!=='start';$('manual').hidden=true;$('manual').value='';tell('')
+   document.body.dataset.state=state
+ }
+ function read(){
+   const hash=location.hash.slice(1),bad=location.search.length>0
+   if(hash||bad){try{history.replaceState(null,'',location.pathname)}catch{return render('invalid','核对中断','无法清除地址片段','请关闭测试页。')}}
+   if(bad||(hash&&hash!==example))return render('invalid','未匹配','没有读到完整测试回复','请回原聊天核对，勿转发原网址。')
+   if(hash===example&&example.length===1503)return render('ok','完整匹配','回复 · 1,503 字符','网页已完整读回测试回复。请告诉测试者是否通过系统分享发出。')
+   render('start','第 1 步 · 发给自己','测试回复能否传回来','点分享，选择 WhatsApp「给自己发消息」。发送后，点开刚发出的长链接。若又看到本页，请报告「回到起始页」。')
+   if(!navigator.share){$('share').hidden=true;tell('当前浏览器没有系统分享入口，可复制测试消息。')}
+ }
+ $('share').onclick=async()=>{
+  try{await navigator.share({text:message});tell('请回自己的聊天，点开刚发出的长链接。这里无法确认送达。')}
+  catch(e){tell(e.name==='AbortError'?'分享已取消。可再次分享。':'无法直接分享，可复制测试消息。')}
+ }
+ $('copy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(message);tell('已复制。粘贴到自己的聊天并发送，再点刚发出的长链接。')}
+   catch{$('manual').value=message;$('manual').hidden=false;$('manual').select();tell('请手动复制整段测试消息。')}
+ }
+ addEventListener('hashchange',read);read()
+})()
+</script></body></html>
